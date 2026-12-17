@@ -86,8 +86,8 @@ class PhpVersionGuardTest extends E2ETestCase
 		}
 
 		$command = array_merge(
-			['docker', 'run', '--rm', '--network', 'none', '-v', $projectRoot . ':/app:ro', $image, 'php',
-			 '/app/remotecli/remote.php'],
+			['docker', 'run', '--rm', '--label', 'org.akeeba.e2e=1', '--network', 'none', '-v', $projectRoot . ':/app:ro',
+			 $image, 'php', '/app/remotecli/remote.php'],
 			$arguments
 		);
 

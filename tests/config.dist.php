@@ -13,8 +13,9 @@
  */
 
 return [
-	// How to reach the container Remote CLI runs in. The suite drives it exactly as a user drives their shell.
-	'compose'         => ['docker', 'compose', '--project-directory', __DIR__ . '/docker'],
+	// How to reach the container Remote CLI runs in. The suite drives it exactly as a user drives their shell. The
+	// project name is the run's own: the one in docker-compose.yml, or a remote slot's.
+	'compose'         => ['docker', 'compose', '--project-directory', __DIR__ . '/docker', '--project-name', 'akeeba-remotecli-e2e'],
 	'service'         => 'cli',
 
 	// The fixture site, as seen from inside the Compose network.

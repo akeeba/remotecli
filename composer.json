@@ -40,6 +40,12 @@
 		"ext-intl": "Allows for UTF8 encoding / decoding",
 		"ext-iconv": "Allows for UTF8 encoding / decoding"
 	},
+	"scripts": {
+		"test": [
+			"Composer\\Config::disableProcessTimeout",
+			"tests/docker/run.sh"
+		]
+	},
 	"config": {
 		"vendor-dir": "remotecli/vendor",
 		"platform": {

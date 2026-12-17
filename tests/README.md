@@ -17,52 +17,81 @@ construction, and `.gitattributes` keeps it out of `git archive` exports as well
 ## Requirements
 
 * **PHPUnit, installed globally.** It is deliberately *not* a dependency of this project: the PHAR we ship must not
-  carry a test framework inside it.
+  carry a test framework inside it. Both suites run it on the host — the remote E2E host, for a remote run.
 
   ```bash
   composer global require phpunit/phpunit
   export PATH="$PATH:$(composer global config bin-dir --absolute)"
   ```
 
-* `composer install`, for the application's own dependencies.
-* **Docker**, for the integration suite only.
+* **Docker**, for the integration suite.
+* **`akeeba/buildfiles`** checked out next to this repository (`../buildfiles`). The stack runs its shared
+  `akeeba-e2e/php-apache` images, and `run.sh` uses its `remote.sh` to run on a remote E2E host.
 
-## Running the unit suite
+`run.sh` installs the Composer dependencies itself when `remotecli/vendor` is missing.
 
-```bash
-phpunit
-```
-
-That is all. It reads `phpunit.xml`, runs everything under `tests/Unit`, and finishes in well under a second.
-
-## Running the integration suite
+## Running the suites
 
 ```bash
-tests/docker/run.sh
+composer test          # or: phing test, or: tests/docker/run.sh
 ```
 
-`run.sh` is the only supported entry point. Do not compose the stack or invoke `phpunit -c phpunit-integration.xml`
-by hand: the suite needs `tests/config.php`, which `run.sh` generates, and a stack whose state has been scrubbed.
+All three are the same thing: `tests/docker/run.sh` with no options. It runs the unit suite, then scrubs any previous
+stack, brings a new one up, runs the integration suite from the host against it, and tears the stack down again. A run
+which fails or is interrupted never leaves a stack behind. A suite which runs no tests or no assertions, or skips every
+test, fails the run.
 
-It scrubs any previous stack, builds the images, brings them up, runs the suite from the host against them, and tears
-the stack down again. A run which fails or is interrupted never leaves a stack behind.
+`run.sh` is the only supported entry point for the integration suite. Do not compose the stack or invoke
+`phpunit -c phpunit-integration.xml` by hand: the suite needs `tests/config.php`, which `run.sh` generates, and a stack
+whose state has been scrubbed. The unit suite alone is also just `phpunit`, which reads `phpunit.xml` and finishes in
+well under a second.
 
-| Option               | What it does                                                                       |
-|----------------------|------------------------------------------------------------------------------------|
-| `--php <version>`    | Run Remote CLI under this PHP version instead of the default.                       |
-| `--matrix`           | Run the suite once under every PHP version in `E2E_PHP_MATRIX`.                     |
-| `--filter <pattern>` | Passed straight through to PHPUnit.                                                 |
-| `--skip-build`       | Reuse the images as they are instead of rebuilding them.                            |
-| `--keep-containers`  | Leave the stack up afterwards, and reuse it if it is already up *and* `--skip-build`.|
-| `--down`             | Tear the stack down and exit.                                                       |
-| `--no-tests`         | Bring the stack up and provision it, but do not run the suite.                       |
+| Option               | What it does                                                                               |
+|----------------------|--------------------------------------------------------------------------------------------|
+| `--php <version>`    | Run Remote CLI under this PHP version instead of the default.                              |
+| `--matrix`           | Run the integration suite once under every PHP version in `E2E_PHP_MATRIX`.                |
+| `--suite <name>`     | `unit`, `integration` or `all` (the default).                                              |
+| `--filter <pattern>` | Passed straight through to PHPUnit.                                                        |
+| `--skip-build`       | Do not ask `images.sh` to check the shared images; use them as they are.                   |
+| `--keep-containers`  | Leave the stack up afterwards, and reuse it if it is already up with the same PHP versions. |
+| `--no-tests`         | Bring the stack up and leave it up, but do not run anything.                               |
+| `--down`             | Tear the stack down and exit.                                                              |
+| `--host <dest>`      | Run on this E2E host (an SSH destination), or `local`.                                     |
+| `--slot <n>`         | On a remote host, use (or with `--down`, take down) this slot.                             |
 
-The fast iteration loop is `--keep-containers --skip-build`: provisioning is the slow part, and re-running against a
-stack which is already up takes a couple of seconds. Reuse deliberately requires *both* flags, because the fixture is
-baked into the image and reusing a stack after editing it would silently test the previous version. The fixture
-directory is also mounted over the image, so an edit to the fixture takes effect on the next request either way.
+The fast iteration loop is `--keep-containers --skip-build`: re-running against a stack which is already up takes a
+couple of seconds. Nothing is baked into an image — the fixture, its vhost and its `php.ini` are mounted read-only, and
+the working copy is mounted into the CLI container — so an edit takes effect on the next request either way.
 
 Settings live in `tests/docker/.env`, copied from `env.dist` on the first run.
+
+### The stack
+
+Both containers run the shared `akeeba-e2e/php-apache:<php>` image from `../buildfiles/docker/e2e/`. `run.sh` asks
+`images.sh ensure` for the fixture's PHP version and for each CLI PHP version before Compose starts; an image is built
+only when it is missing or its inputs changed. A PHP version must be listed in `../buildfiles/docker/e2e/versions`
+before `env.dist` can use it.
+
+* `web` is the fixture, on `E2E_SERVER_PHP_VERSION`. Its state lives on a tmpfs, so nothing outlives the container,
+  and its health check answers only once that state has been written.
+* `cli` is where Remote CLI runs, on `E2E_PHP_VERSION`. It is the same image, started as `sleep infinity`; the suite
+  runs Remote CLI in it with `docker compose exec`. Its `$HOME` is a tmpfs, so the configuration file tests never touch
+  the one on the host.
+
+`remote.php` needs `remotecli/arccli_version.php`, which only the PHAR build writes. When it is missing, `run.sh`
+writes one from `build/templates/arccli_version.php` with the version `0.0.0-e2e`, and removes it again with the
+stack. A version file the build wrote is never touched.
+
+No container, network or project has a fixed name, and every container and the network carry the label
+`org.akeeba.e2e=1`, as does the one-off container `PhpVersionGuardTest` starts.
+
+### Remote E2E hosts
+
+`--host`, `E2E_DOCKER_HOST` in `.env`, or `e2e.docker.host` in the Phing properties files sends the whole run to
+another machine over SSH; see "Remote E2E hosts" in `../buildfiles/README.md`. Each remote run gets a slot of its own —
+a staging tree, a Compose project and a published port — so any number can run at once. The whole matrix is one run
+in one slot, its legs one after the other. The JUnit reports and PHPUnit logs from `tests/reports/` are brought back
+into `tests/remote-results/`.
 
 ## Why the matrix contains what it does
 

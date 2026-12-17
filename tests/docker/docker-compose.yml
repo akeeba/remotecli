@@ -2,22 +2,33 @@
 #
 # Never composed or run by hand: run.sh is the supported entry point, and it is what makes sure a previous run cannot
 # leak into this one.
+#
+# Both containers run the shared akeeba-e2e/php-apache image, built by ../buildfiles/docker/e2e/images.sh. run.sh asks
+# images.sh for the tags it needs before Compose starts, so this file never builds anything, and never pulls either.
+# What is project-specific (the vhost, the php.ini, the fixture) is bind-mounted read-only.
+#
+# Nothing here has a fixed name. The project name below is the default; on a remote E2E host every run gets its own
+# (COMPOSE_PROJECT_NAME=<name>-s<slot>) and its own published ports, so any number of runs can proceed at once.
 
-name: ${E2E_PROJECT_NAME:-akeeba-remotecli-e2e}
+name: akeeba-remotecli-e2e
+
+x-e2e-labels: &e2e-labels
+  org.akeeba.e2e: "1"
 
 services:
   # The site under test. Every name below resolves to this container, so a test can address it the way a user would.
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile.web
-      args:
-        PHP_VERSION: ${E2E_SERVER_PHP_VERSION:-8.4}
-    container_name: ${E2E_PROJECT_NAME:-akeeba-remotecli-e2e}-web
-    # The fixture is in the image as well, so it is self-contained; mounting it too means an edit to the fixture takes
-    # effect on the next request rather than on the next rebuild. Read-only: its state lives in /var/www/state.
+    image: akeeba-e2e/php-apache:${E2E_SERVER_PHP_VERSION:-8.4}
+    pull_policy: never
+    labels: *e2e-labels
     volumes:
+      - ./config/fixture-vhost.conf:/etc/apache2/sites-available/000-default.conf:ro
+      - ./config/fixture-php.ini:/usr/local/etc/php/conf.d/zz-fixture.ini:ro
       - ./fixture:/var/www/html:ro
+    # The fixture keeps its state in a file. A tmpfs of its own means it is writable by Apache's www-data, and that
+    # nothing outlives the container.
+    tmpfs:
+      - /var/www/state:mode=1777
     environment:
       FIXTURE_SECRET: ${E2E_SECRET:-TheAkeebaBackupSecretWord}
       FIXTURE_TOKEN: ${E2E_TOKEN:-token}
@@ -35,18 +46,26 @@ services:
       timeout: 3s
       retries: 30
 
-  # Where Remote CLI runs. The working copy is mounted, so an edit is picked up without a rebuild.
+  # Where Remote CLI runs. This is where the PHP version matters: the software under test is a command line
+  # application, so "supported on PHP 8.2" means it has to run there. The image is the same shared php-apache one,
+  # started as `sleep infinity` instead of Apache, so it is only ever a CLI; the suite, on the host, runs Remote CLI in
+  # it with `docker compose exec`.
+  #
+  # The working copy is mounted, so an edit is picked up without anything being rebuilt.
   cli:
-    build:
-      context: .
-      dockerfile: Dockerfile.cli
-      args:
-        PHP_VERSION: ${E2E_PHP_VERSION:-8.5}
-    container_name: ${E2E_PROJECT_NAME:-akeeba-remotecli-e2e}-cli
+    image: akeeba-e2e/php-apache:${E2E_PHP_VERSION:-8.5}
+    pull_policy: never
+    labels: *e2e-labels
+    command: ["sleep", "infinity"]
+    # Nothing to shut down gracefully: sleep ignores SIGTERM as PID 1, and there is no point waiting ten seconds for it.
+    stop_signal: SIGKILL
     volumes:
       - ../../:/app
     working_dir: /app
-    # A home directory of its own, so the configuration file tests cannot touch the real one on the host.
+    # A home directory of its own, so the configuration file tests cannot touch the real one on the host. The image is
+    # Apache's, with no such directory; a tmpfs gives the tests one which is writable and gone with the container.
+    tmpfs:
+      - /home/tester:mode=1777
     environment:
       HOME: /home/tester
     networks:
@@ -57,4 +76,4 @@ services:
 
 networks:
   e2e:
-    name: ${E2E_PROJECT_NAME:-akeeba-remotecli-e2e}-net
+    labels: *e2e-labels
