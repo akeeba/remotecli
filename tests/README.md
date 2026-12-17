@@ -102,11 +102,12 @@ into `tests/remote-results/`.
 | 8.2 | The declared minimum. The floor is enforced at startup, so this is the oldest supported run. |
 | 8.3 | Interior version.                                                                            |
 | 8.4 | Interior version.                                                                            |
-| 8.5 | The newest released version, and the day-to-day default.                                     |
+| 8.5 | Interior version, and the day-to-day default.                                                |
+| 8.6 | The newest released version.                                                                 |
 
-8.6 is absent only because it has not been released. Add it to `E2E_PHP_MATRIX` when it is; nothing else changes.
-The declared upper bound is the *first unsupported* version, 8.7, which `PhpVersionGuardTest` checks is actually
-refused rather than merely declared.
+A newly released version within the range goes into `E2E_PHP_MATRIX` (and into `../buildfiles/docker/e2e/versions`,
+if it is not there yet); nothing else changes. The declared upper bound is the *first unsupported* version, 8.7, which
+`PhpVersionGuardTest` checks is actually refused rather than merely declared.
 
 A green single-version run proves less than it looks, and this is one of the cases where that matters: the interior
 versions are here because the tool's own floor moved recently, not because any version-gated code path is known to
