@@ -50,6 +50,7 @@ well under a second.
 |----------------------|--------------------------------------------------------------------------------------------|
 | `--php <version>`    | Run Remote CLI under this PHP version instead of the default.                              |
 | `--matrix`           | Run the integration suite once under every PHP version in `E2E_PHP_MATRIX`.                |
+| `--parallel N` | With `--matrix`, run up to N entries at the same time, each in a slot of its own. Needs a remote host |
 | `--suite <name>`     | `unit`, `integration` or `all` (the default).                                              |
 | `--filter <pattern>` | Passed straight through to PHPUnit.                                                        |
 | `--skip-build`       | Do not ask `images.sh` to check the shared images; use them as they are.                   |
@@ -90,8 +91,9 @@ No container, network or project has a fixed name, and every container and the n
 `--host`, `E2E_DOCKER_HOST` in `.env`, or `e2e.docker.host` in the Phing properties files sends the whole run to
 another machine over SSH; see "Remote E2E hosts" in `../buildfiles/README.md`. Each remote run gets a slot of its own —
 a staging tree, a Compose project and a published port — so any number can run at once. The whole matrix is one run
-in one slot, its legs one after the other. The JUnit reports and PHPUnit logs from `tests/reports/` are brought back
-into `tests/remote-results/`.
+in one slot, its legs one after the other, unless `--parallel=N` says otherwise: then up to N entries run at the same
+time, each in a slot of its own. The JUnit reports and PHPUnit logs from `tests/reports/` are brought back into
+`tests/remote-results/`.
 
 ## Why the matrix contains what it does
 
