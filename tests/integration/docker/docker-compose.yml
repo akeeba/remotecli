@@ -60,7 +60,7 @@ services:
     # Nothing to shut down gracefully: sleep ignores SIGTERM as PID 1, and there is no point waiting ten seconds for it.
     stop_signal: SIGKILL
     volumes:
-      - ../../:/app
+      - ../../../:/app
     working_dir: /app
     # A home directory of its own, so the configuration file tests cannot touch the real one on the host. The image is
     # Apache's, with no such directory; a tmpfs gives the tests one which is writable and gone with the container.

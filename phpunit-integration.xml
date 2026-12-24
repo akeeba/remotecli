@@ -3,7 +3,7 @@
     The integration suite. Separate from phpunit.xml on purpose: these tests need the disposable Docker stack, and
     running them by accident as part of the unit suite would turn a missing Docker into a wall of failures.
 
-    Do not run this by hand. tests/docker/run.sh is what brings the stack up, generates tests/config.php, runs this
+    Do not run this by hand. tests/integration/docker/run.sh is what brings the stack up, generates tests/config.php, runs this
     suite against it, and tears the stack down again.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -19,7 +19,7 @@
          displayDetailsOnTestsThatTriggerWarnings="true">
     <testsuites>
         <testsuite name="integration">
-            <directory>tests/Integration/Tests</directory>
+            <directory>tests/integration/Tests</directory>
         </testsuite>
     </testsuites>
 </phpunit>

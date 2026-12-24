@@ -5,7 +5,7 @@
     Run it with the globally installed PHPUnit: `phpunit`. PHPUnit is deliberately NOT a dependency of this project;
     the PHAR we ship must not carry a test framework around inside it.
 
-    The integration suite lives in phpunit-integration.xml and is run by tests/docker/run.sh.
+    The integration suite lives in phpunit-integration.xml and is run by tests/integration/docker/run.sh.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
@@ -23,7 +23,7 @@
          displayDetailsOnTestsThatTriggerWarnings="true">
     <testsuites>
         <testsuite name="unit">
-            <directory>tests/Unit</directory>
+            <directory>tests/unit</directory>
         </testsuite>
     </testsuites>
 

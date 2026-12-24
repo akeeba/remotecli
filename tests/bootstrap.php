@@ -27,6 +27,7 @@ if ($autoloader === false)
 
 // The application's own PSR-4 prefix, registered the same way remote.php registers it.
 $autoloader->addPsr4('Akeeba\\RemoteCLI\\', dirname(__DIR__) . '/remotecli/', true);
+$autoloader->addPsr4('Akeeba\\RemoteCLI\\Tests\\Unit\\', __DIR__ . '/unit/', true);
 $autoloader->addPsr4('Akeeba\\RemoteCLI\\Tests\\', __DIR__ . '/', true);
 
 /**

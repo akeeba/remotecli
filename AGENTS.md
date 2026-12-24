@@ -23,7 +23,7 @@ php remotecli/remote.php <command> [options]
 
 - **Brace style**: Allman (opening brace on its own line for classes, methods, and control structures)
 - **Copyright header**: Every PHP file starts with the `@package AkeebaRemoteCLI` docblock
-- **Tests**: `composer test` (or `phing test`, or `tests/docker/run.sh`) runs the unit suite, then the integration suite against a disposable Docker stack on the shared `akeeba-e2e/php-apache` images; `--host=<ssh host>` runs it all on a remote E2E host. PHPUnit is installed globally, never as a project dependency. See `tests/README.md`
+- **Tests**: `composer test` (or `phing test`, or `tests/integration/docker/run.sh`) runs the unit suite, then the integration suite against a disposable Docker stack on the shared `akeeba-e2e/php-apache` images; `--host=<ssh host>` runs it all on a remote E2E host. PHPUnit is installed globally, never as a project dependency. See `tests/README.md`
 - **Adding a command**: create a class extending `AbstractCommand` in `remotecli/Application/Command/`, implement `prepare()` and `execute()`, then register it in the `$dispatcher` array in `remote.php` — an unregistered command silently never runs
 - **API communication** lives in the separate `akeeba/json-backup-api` repo (Composer `@dev` dependency); fix API-layer bugs there, not here
 

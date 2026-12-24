@@ -13,7 +13,7 @@
  * prints. Anything this process loaded from remotecli/ would be a different copy under a different interpreter.
  *
  * All it does is register the suite's own classes and check the stack is actually up, so that forgetting to run
- * tests/docker/run.sh produces one clear sentence instead of a screen of connection failures.
+ * tests/integration/docker/run.sh produces one clear sentence instead of a screen of connection failures.
  */
 
 spl_autoload_register(
@@ -25,7 +25,7 @@ spl_autoload_register(
 			return;
 		}
 
-		$path = __DIR__ . '/Integration/' . strtr(substr($class, strlen($prefix)), '\\', '/') . '.php';
+		$path = __DIR__ . '/integration/' . strtr(substr($class, strlen($prefix)), '\\', '/') . '.php';
 
 		if (is_file($path))
 		{
@@ -42,7 +42,7 @@ if (!is_file($configFile))
 		STDERR,
 		"tests/config.php does not exist.\n\n"
 		. "The integration suite does not run on its own. Bring the disposable stack up with:\n\n"
-		. "    tests/docker/run.sh\n\n"
+		. "    tests/integration/docker/run.sh\n\n"
 		. "which generates that file, runs this suite against the stack, and tears it down again.\n"
 	);
 
@@ -64,7 +64,7 @@ if ($probe !== 'OK')
 		STDERR,
 		sprintf(
 			"The fixture web server is not answering on %s.\n\n"
-			. "Run tests/docker/run.sh, which brings the stack up before running this suite.\n",
+			. "Run tests/integration/docker/run.sh, which brings the stack up before running this suite.\n",
 			str_replace('/control.php', '/health.php', $configuration['control'])
 		)
 	);

@@ -21,7 +21,7 @@
 	</target>
 
 	<!--
-	  ~ Both suites, through composer test: tests/docker/run.sh runs the unit suite, then the integration suite against a
+	  ~ Both suites, through composer test: tests/integration/docker/run.sh runs the unit suite, then the integration suite against a
 	  ~ disposable Docker stack, on this machine or on the remote E2E host. See tests/README.md.
 	  -->
 	<target name="test" description="Runs the unit and integration test suites">

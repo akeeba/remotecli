@@ -43,7 +43,7 @@
 	"scripts": {
 		"test": [
 			"Composer\\Config::disableProcessTimeout",
-			"tests/docker/run.sh"
+			"tests/integration/docker/run.sh"
 		]
 	},
 	"config": {

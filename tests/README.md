@@ -33,10 +33,10 @@ construction, and `.gitattributes` keeps it out of `git archive` exports as well
 ## Running the suites
 
 ```bash
-composer test          # or: phing test, or: tests/docker/run.sh
+composer test          # or: phing test, or: tests/integration/docker/run.sh
 ```
 
-All three are the same thing: `tests/docker/run.sh` with no options. It runs the unit suite, then scrubs any previous
+All three are the same thing: `tests/integration/docker/run.sh` with no options. It runs the unit suite, then scrubs any previous
 stack, brings a new one up, runs the integration suite from the host against it, and tears the stack down again. A run
 which fails or is interrupted never leaves a stack behind. A suite which runs no tests or no assertions, or skips every
 test, fails the run.
@@ -64,7 +64,7 @@ The fast iteration loop is `--keep-containers --skip-build`: re-running against 
 couple of seconds. Nothing is baked into an image — the fixture, its vhost and its `php.ini` are mounted read-only, and
 the working copy is mounted into the CLI container — so an edit takes effect on the next request either way.
 
-Settings live in `tests/docker/.env`, copied from `env.dist` on the first run.
+Settings live in `tests/integration/docker/.env`, copied from `env.dist` on the first run.
 
 ### The stack
 
@@ -92,8 +92,8 @@ No container, network or project has a fixed name, and every container and the n
 another machine over SSH; see "Remote E2E hosts" in `../buildfiles/README.md`. Each remote run gets a slot of its own —
 a staging tree, a Compose project and a published port — so any number can run at once. The whole matrix is one run
 in one slot, its legs one after the other, unless `--parallel=N` says otherwise: then up to N entries run at the same
-time, each in a slot of its own. The JUnit reports and PHPUnit logs from `tests/reports/` are brought back into
-`tests/remote-results/`.
+time, each in a slot of its own. The JUnit reports and PHPUnit logs from `tests/integration/reports/` are brought back into
+`tests/integration/remote-results/`.
 
 ## Why the matrix contains what it does
 
@@ -118,7 +118,7 @@ differ between them. Treat a green 8.5-only run as "the logic works", not as "th
 
 ## The fixture
 
-`tests/docker/fixture/` is a small web application which answers like Akeeba Backup's JSON API: the same response
+`tests/integration/docker/fixture/` is a small web application which answers like Akeeba Backup's JSON API: the same response
 shapes, authentication rules, error statuses and endpoints, across v1, v2 and v3. It takes no backups and writes no
 real archives, and it does not need to — everything the suite asserts about Remote CLI is observable from the far end
 of the conversation.
