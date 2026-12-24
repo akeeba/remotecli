@@ -86,6 +86,14 @@ stack. A version file the build wrote is never touched.
 No container, network or project has a fixed name, and every container and the network carry the label
 `org.akeeba.e2e=1`, as does the one-off container `PhpVersionGuardTest` starts.
 
+### Test run records
+
+Every run leaves one JSON file per suite and PHP version in `tests/integration/reports/`: the commit, whether there were
+uncommitted changes, the versions, and each test's outcome. Runs on a remote host bring theirs back there. A suite which
+could not start is recorded as `incomplete`. A raw `phpunit` records nothing. The folder is ignored by Git, and the records
+are never pruned, unlike the JUnit report and the log next to them, which the next run replaces. Details: "Test run
+records" in `../buildfiles/README.md`.
+
 ### Remote E2E hosts
 
 `--host`, `E2E_DOCKER_HOST` in `.env`, or `e2e.docker.host` in the Phing properties files sends the whole run to

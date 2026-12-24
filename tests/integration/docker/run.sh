@@ -83,6 +83,26 @@ done < <(
 
 e2e_remote "${BASH_SOURCE[0]}" "$@"
 
+# ---------------------------------------------------------------------------
+# Test run records: which tests ran, on which commit, and their results, in ../reports. See "Test run records" in
+# ../buildfiles/README.md. On a remote host the commit is the one of the machine which launched the run.
+# ---------------------------------------------------------------------------
+RECORD_SH="$(dirname "${E2E_REMOTE_SH}")/../../testing/record.sh"
+RECORD_JUNIT=/dev/null
+if [ -f "${RECORD_SH}" ]; then
+	# shellcheck source=/dev/null
+	. "${RECORD_SH}"
+else
+	echo "[run.sh] ${RECORD_SH} not found: this test run is not recorded. Update the akeeba/buildfiles checkout next to this repository." >&2
+fi
+# An older buildfiles has no recorder, or one without some of these: the tests run all the same.
+for record_function in record_begin record_args record_plan record_suite record_end; do
+	declare -F "${record_function}" >/dev/null || eval "${record_function}() { :; }"
+done
+declare -F record_abort >/dev/null || record_abort() { record_end 130; }
+record_begin "${PROJECT_ROOT}"
+record_args "$@"
+
 cd "${HERE}"
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -242,11 +262,17 @@ on_exit()
 {
 	local status=$?
 
-	trap - EXIT INT TERM
+	trap - EXIT
+	# Until the record is written; the teardown below may be interrupted, as ever.
+	trap '' INT TERM
 
 	# Bash 3.2 hands the EXIT trap $? = 0 after a fatal shell error, such as a failed ${VAR:?} check, and then exits
 	# with the trap's own status: a run which did not end through finish() has failed.
 	[ "${status}" -ne 0 ] || [ "${FINISHED}" -eq 1 ] || status=1
+
+	# The suites which were cut short, or never got their turn
+	record_abort
+	trap - INT TERM
 
 	if [ "${STACK_UP}" -eq 0 ]; then
 		remove_stamp
@@ -285,6 +311,14 @@ if [ "${DOWN_ONLY}" -eq 1 ]; then
 	scrub
 	remove_generated
 	finish 0
+fi
+
+# What is about to run. The versions are added when each suite starts.
+if [ "${NO_TESTS}" -eq 0 ]; then
+	case "${SUITE}" in
+		all) record_plan unit integration ;;
+		*)   record_plan "${SUITE}" ;;
+	esac
 fi
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -399,10 +433,10 @@ ANY_RAN=0
 # PHPUnit colours its summary. BSD sed has no \x1b.
 ESC="$(printf '\033')"
 
-# run_suite <label> <phpunit configuration>: runs it on the host, and fails a run which ran nothing.
+# run_suite <unit|integration> <label> <phpunit configuration>: runs it on the host, and fails a run which ran nothing.
 run_suite()
 {
-	local label="$1" configuration="$2" log status=0 line tests assertions skipped
+	local suite="$1" label="$2" configuration="$3" log status=0 line tests assertions skipped
 	local -a phpunit_args=(--configuration "${PROJECT_ROOT}/${configuration}"
 		--log-junit "${REPORTS_DIR}/${label}.xml")
 
@@ -411,8 +445,15 @@ run_suite()
 	mkdir -p "${REPORTS_DIR}"
 	log="${REPORTS_DIR}/${label}.log"
 
+	# The record is made from the same JUnit XML. Never from the one an earlier run left there.
+	rm -f "${REPORTS_DIR}/${label}.xml"
+	record_suite "${suite}"
+	# shellcheck disable=SC2034  # read by record_end
+	RECORD_JUNIT="${REPORTS_DIR}/${label}.xml"
+
 	echo "==> The ${label} suite"
 	(cd "${PROJECT_ROOT}" && phpunit "${phpunit_args[@]}") 2>&1 | tee "${log}" || status=$?
+	record_end "${status}"
 
 	# "OK (12 tests, 34 assertions)", or "Tests: 12, Assertions: 34, Skipped: 1." after anything but a clean pass.
 	line="$(sed "s/${ESC}\[[0-9;]*m//g" "${log}" | grep -E '^(OK \([0-9]+ tests?, [0-9]+ assertions?\)|Tests: [0-9]+, Assertions: [0-9]+)' | tail -n 1 || true)"
@@ -450,13 +491,17 @@ run_unit()
 	echo "  Unit suite under the host's PHP $(php -r 'echo PHP_VERSION;')"
 	echo "============================================================"
 
-	run_suite unit phpunit.xml
+	RECORD_FACTS=("php=$(php -r 'echo PHP_VERSION;')")
+	run_suite unit unit phpunit.xml
 }
 
 # One integration run, with Remote CLI under one PHP version.
 run_one()
 {
-	local php_version="$1"
+	local php_version="$1" exact
+
+	RECORD_FACTS=("php=${php_version}")
+	[ "${NO_TESTS}" -eq 1 ] || record_plan integration
 
 	echo ""
 	echo "============================================================"
@@ -481,7 +526,9 @@ run_one()
 	STACK_UP=1
 	write_config
 
-	echo "==> Remote CLI is running under PHP $(compose exec -T cli php -r 'echo PHP_VERSION;')"
+	exact="$(compose exec -T cli php -r 'echo PHP_VERSION;' </dev/null)" || exact=""
+	RECORD_FACTS=("php=${exact:-${php_version}}")
+	echo "==> Remote CLI is running under PHP ${exact:-(unknown)}"
 
 	if [ "${NO_TESTS}" -eq 1 ]; then
 		echo "==> The stack is up. Not running anything (--no-tests)."
@@ -489,7 +536,7 @@ run_one()
 		return 0
 	fi
 
-	run_suite "integration-php${php_version}" phpunit-integration.xml
+	run_suite integration "integration-php${php_version}" phpunit-integration.xml
 }
 
 print_summary()
@@ -541,6 +588,8 @@ ensure_images ${versions} || finish 1
 # in one slot.
 for version in ${versions}; do
 	run_one "${version}" || failed="${failed} PHP-${version}"
+	# A stack which did not come up: its suite never started
+	record_abort
 done
 
 print_summary
