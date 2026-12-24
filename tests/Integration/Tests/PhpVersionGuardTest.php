@@ -24,9 +24,9 @@ class PhpVersionGuardTest extends E2ETestCase
 	/**
 	 * A PHP version below the declared minimum, as a Docker image tag.
 	 *
-	 * 8.1 is the newest version we do NOT support, so it is the one a user is most likely to still be on.
+	 * 8.0 is the newest version we do NOT support, so it is the one a user is most likely to still be on.
 	 */
-	private const TOO_OLD = '8.1';
+	private const TOO_OLD = '8.0';
 
 	#[TestDox('Remote CLI runs on the PHP version the stack is built for')]
 	public function testRunsOnASupportedVersion(): void
@@ -34,7 +34,7 @@ class PhpVersionGuardTest extends E2ETestCase
 		$version = $this->cli->phpVersion();
 
 		$this->assertTrue(
-			version_compare($version, '8.2.0', 'ge') && version_compare($version, '8.7', 'lt'),
+			version_compare($version, '8.1.0', 'ge') && version_compare($version, '8.7', 'lt'),
 			sprintf('The stack should be running a supported PHP, got %s.', $version)
 		);
 
@@ -55,7 +55,7 @@ class PhpVersionGuardTest extends E2ETestCase
 
 		$this->assertSame(255, $result['exitCode'], $result['output']);
 		$this->assertStringContainsString('S T O P', $result['output']);
-		$this->assertStringContainsString('requires PHP 8.2.0 or later', $result['output']);
+		$this->assertStringContainsString('requires PHP 8.1.0 or later', $result['output']);
 
 		/**
 		 * The refusal has to come before anything else runs. A tool which prints its banner, connects to a site and

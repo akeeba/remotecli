@@ -75,7 +75,7 @@ done < <(
 	(
 		if [ -f "${HERE}/.env" ]; then . "${HERE}/.env"; fi
 		if [ -z "${E2E_PHP_MATRIX:-}" ]; then . "${HERE}/env.dist"; fi
-		for version in ${E2E_PHP_MATRIX:-8.2 8.3 8.4 8.5 8.6}; do
+		for version in ${E2E_PHP_MATRIX:-8.1 8.2 8.3 8.4 8.5 8.6}; do
 			echo "--php=${version}"
 		done
 	)
@@ -172,7 +172,7 @@ e2e_apply_overrides
 
 # A .env from before the shared images may lack these.
 E2E_SERVER_PHP_VERSION="${E2E_SERVER_PHP_VERSION:-8.4}"
-E2E_PHP_MATRIX="${E2E_PHP_MATRIX:-8.2 8.3 8.4 8.5 8.6}"
+E2E_PHP_MATRIX="${E2E_PHP_MATRIX:-8.1 8.2 8.3 8.4 8.5 8.6}"
 E2E_HTTP_PORT="${E2E_HTTP_PORT:-18090}"
 export E2E_SERVER_PHP_VERSION E2E_PHP_MATRIX E2E_HTTP_PORT
 
@@ -311,14 +311,14 @@ MISSING
 	finish 1
 fi
 
-# A fresh checkout, or a remote host's staging tree, has no vendor folder. composer.json pins the platform, so what is
-# installed does not depend on this machine's PHP.
-if [ ! -f "${PROJECT_ROOT}/remotecli/vendor/autoload.php" ]; then
-	command -v composer >/dev/null 2>&1 \
-		|| { echo "Composer dependencies are not installed, and there is no composer here to install them." >&2; finish 1; }
-
+# A fresh checkout has no vendor folder, and a remote host's slot keeps the one of an earlier run, which may not match
+# composer.lock any more. composer.json pins the platform, so what is installed does not depend on this machine's PHP.
+if command -v composer >/dev/null 2>&1; then
 	echo "==> Installing the Composer dependencies"
 	(cd "${PROJECT_ROOT}" && composer install --no-interaction --no-progress) || finish 1
+elif [ ! -f "${PROJECT_ROOT}/remotecli/vendor/autoload.php" ]; then
+	echo "Composer dependencies are not installed, and there is no composer here to install them." >&2
+	finish 1
 fi
 
 # Every PHP version used must be ready before anything is brought up. images.sh builds an image only when it is

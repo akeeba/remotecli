@@ -32,7 +32,7 @@ use Akeeba\RemoteCLI\Application\Utility\LocalFile;
  * them by hand; run `phing version-constraints` instead. $maximumPhp is the first PHP version we do NOT support,
  * which is why it is compared with 'ge' rather than 'gt'.
  */
-$minimumPhp = '8.2.0';
+$minimumPhp = '8.1.0';
 $maximumPhp = '8.7';
 
 if (version_compare(PHP_VERSION, $minimumPhp, 'lt') || version_compare(PHP_VERSION, $maximumPhp, 'ge'))

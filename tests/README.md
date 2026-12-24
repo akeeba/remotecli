@@ -97,11 +97,12 @@ time, each in a slot of its own. The JUnit reports and PHPUnit logs from `tests/
 
 ## Why the matrix contains what it does
 
-`composer.json` declares `"php": ">=8.2.0 <8.7"`. The matrix is every released version in that range:
+`composer.json` declares `"php": ">=8.1 <8.7"`. The matrix is every released version in that range:
 
 | PHP | Why it is in the matrix                                                                     |
 |-----|---------------------------------------------------------------------------------------------|
-| 8.2 | The declared minimum. The floor is enforced at startup, so this is the oldest supported run. |
+| 8.1 | The declared minimum. The floor is enforced at startup, so this is the oldest supported run. |
+| 8.2 | Interior version.                                                                            |
 | 8.3 | Interior version.                                                                            |
 | 8.4 | Interior version.                                                                            |
 | 8.5 | Interior version, and the day-to-day default.                                                |

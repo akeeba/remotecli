@@ -67,7 +67,7 @@ If you already have automation passing a token to `--secret`, it keeps working: 
 
 ## Requirements
 
-Akeeba Remote CLI runs on PHP 8.2 up to and including PHP 8.6, with the `phar`, `curl` and `json` extensions. Both ends of that range are enforced at startup: the tool refuses to run below PHP 8.2, and equally on PHP 8.7 or later, which it has not been tested against.
+Akeeba Remote CLI runs on PHP 8.1 up to and including PHP 8.6, with the `phar`, `curl` and `json` extensions. Both ends of that range are enforced at startup: the tool refuses to run below PHP 8.1, and equally on PHP 8.7 or later, which it has not been tested against.
 
 The supported range is declared once, as the `require.php` constraint in `composer.json`, and propagated into the code by `phing version-constraints`. Do not edit the version numbers in `remotecli/remote.php` by hand.
 

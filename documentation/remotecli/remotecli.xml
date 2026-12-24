@@ -52,7 +52,7 @@
       are available on old versions of our software.</para>
 
       <para>The script is shipped as a PHAR file. This is an executable PHP
-      package which can be used with PHP 8.2 up to and including PHP 8.6. The
+      package which can be used with PHP 8.1 up to and including PHP 8.6. The
       script is available for download free of charge from our site.</para>
 
       <para>Alternatively, you can use Remote CLI through Docker.</para>
@@ -89,13 +89,13 @@
       </tip>
 
       <important>
-        <para>Remote CLI requires PHP 8.2 up to and including PHP 8.6, with
+        <para>Remote CLI requires PHP 8.1 up to and including PHP 8.6, with
         the optional <code>phar</code>, <code>curl</code> and <code>json</code>
         extensions installed and activated. This is the default setup of PHP
         in most cases.</para>
 
         <para>Both ends of that range are enforced. Remote CLI refuses to run
-        on a PHP version older than 8.2, and equally on PHP 8.7 or later,
+        on a PHP version older than 8.1, and equally on PHP 8.7 or later,
         which had not been released when this version was published and which
         we have therefore not tested against. If you are on a newer PHP,
         upgrade Remote CLI.</para>

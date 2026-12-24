@@ -47,7 +47,7 @@ services:
       retries: 30
 
   # Where Remote CLI runs. This is where the PHP version matters: the software under test is a command line
-  # application, so "supported on PHP 8.2" means it has to run there. The image is the same shared php-apache one,
+  # application, so "supported on PHP 8.1" means it has to run there. The image is the same shared php-apache one,
   # started as `sleep infinity` instead of Apache, so it is only ever a CLI; the suite, on the host, runs Remote CLI in
   # it with `docker compose exec`.
   #

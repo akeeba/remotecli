@@ -12,13 +12,13 @@ namespace Akeeba\RemoteCLI\Tests\Integration\Engine;
  *
  * @since 3.2.0
  */
-readonly class CliResult
+class CliResult
 {
 	public function __construct(
-		public array $command,
-		public int $exitCode,
-		public string $stdout,
-		public string $stderr,
+		public readonly array $command,
+		public readonly int $exitCode,
+		public readonly string $stdout,
+		public readonly string $stderr,
 	) {}
 
 	/**
