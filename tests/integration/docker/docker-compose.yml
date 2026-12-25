@@ -53,7 +53,7 @@ services:
   #
   # The working copy is mounted, so an edit is picked up without anything being rebuilt.
   cli:
-    image: akeeba-e2e/php-apache:${E2E_PHP_VERSION:-8.5}
+    image: akeeba-e2e/php-apache:${E2E_PHP_VERSION:-8.6}
     pull_policy: never
     labels: *e2e-labels
     command: ["sleep", "infinity"]

@@ -200,7 +200,7 @@ if [ -n "${PHP_OVERRIDE}" ]; then
 	E2E_PHP_VERSION="${PHP_OVERRIDE}"
 fi
 
-E2E_PHP_VERSION="${E2E_PHP_VERSION:-8.5}"
+E2E_PHP_VERSION="${E2E_PHP_VERSION:-8.6}"
 export E2E_PHP_VERSION
 
 # The Compose project this run owns: the slot's on a remote host, otherwise the name in docker-compose.yml. The suite

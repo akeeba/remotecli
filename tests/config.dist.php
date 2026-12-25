@@ -33,5 +33,5 @@ return [
 	'restrictedToken' => 'c2hhMjU2OjcxOmRlYWRiZWVmZGVhZGJlZWZkZWFkYmVlZmRlYWRi',
 
 	// The PHP version Remote CLI is running under in the container. Reported by the suite, not enforced by it.
-	'phpVersion'      => '8.5',
+	'phpVersion'      => '8.6',
 ];

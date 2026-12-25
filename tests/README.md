@@ -113,8 +113,8 @@ time, each in a slot of its own. The JUnit reports and PHPUnit logs from `tests/
 | 8.2 | Interior version.                                                                            |
 | 8.3 | Interior version.                                                                            |
 | 8.4 | Interior version.                                                                            |
-| 8.5 | Interior version, and the day-to-day default.                                                |
-| 8.6 | The newest released version.                                                                 |
+| 8.5 | Interior version.                                                                            |
+| 8.6 | The newest released version, and the day-to-day default.                                     |
 
 A newly released version within the range goes into `E2E_PHP_MATRIX` (and into `../buildfiles/docker/e2e/versions`,
 if it is not there yet); nothing else changes. The declared upper bound is the *first unsupported* version, 8.7, which
@@ -122,7 +122,7 @@ if it is not there yet); nothing else changes. The declared upper bound is the *
 
 A green single-version run proves less than it looks, and this is one of the cases where that matters: the interior
 versions are here because the tool's own floor moved recently, not because any version-gated code path is known to
-differ between them. Treat a green 8.5-only run as "the logic works", not as "the supported range works".
+differ between them. Treat a green 8.6-only run as "the logic works", not as "the supported range works".
 
 ## The fixture
 
