@@ -32,8 +32,8 @@
 		"akeeba/json-backup-api": "dev-main",
 		"composer/ca-bundle": "^1.2",
 		"joomla/data": "^3.0.0",
-		"joomla/http": "^3.0.0",
-		"joomla/filesystem": "^3.0.0"
+		"joomla/filesystem": "^3.0.0",
+		"guzzlehttp/guzzle": "^7.8|^8.0"
 	},
 	"suggest": {
 		"ext-mbstring": "Allows for UTF8 encoding / decoding",

@@ -12,7 +12,7 @@ use Akeeba\BackupJsonApi\DataShape\DownloadOptions;
 use Akeeba\BackupJsonApi\Exception\NoConfiguredHost;
 use Akeeba\BackupJsonApi\Exception\NoConfiguredSecret;
 use Akeeba\BackupJsonApi\HttpAbstraction\HttpClientInterface;
-use Akeeba\BackupJsonApi\HttpAbstraction\HttpClientJoomla;
+use Akeeba\BackupJsonApi\HttpAbstraction\HttpClientGuzzle;
 use Akeeba\BackupJsonApi\Options;
 use Akeeba\RemoteCLI\Application\Input\Cli;
 use Akeeba\RemoteCLI\Application\Kernel\CommandInterface;
@@ -214,7 +214,7 @@ abstract class AbstractCommand implements CommandInterface
 		], $additional);
 		$options    = $this->getApiOptions($additional);
 
-		$this->httpClient = new HttpClientJoomla($options);
+		$this->httpClient = new HttpClientGuzzle($options, connectionTimeout: 0, readTimeout: 0, timeout: 0);
 		$api              = new Connector($this->httpClient);
 
 		$api->autodetect();
