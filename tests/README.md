@@ -103,6 +103,13 @@ in one slot, its legs one after the other, unless `--parallel=N` says otherwise:
 time, each in a slot of its own. The JUnit reports and PHPUnit logs from `tests/integration/reports/` are brought back into
 `tests/integration/remote-results/`.
 
+### A hung `docker compose exec`
+
+`docker compose exec` has been seen to never return ([issue 12](https://github.com/akeeba/remotecli/issues/12)). The
+cause is not known. The suite gives each call 60 seconds, after which the test fails and
+`tests/integration/reports/hung-exec-*.log` records the processes in the container and the output of the hung command,
+including the goroutine stacks Compose prints when told to quit.
+
 ## Why the matrix contains what it does
 
 `composer.json` declares `"php": ">=8.1 <8.7"`. The matrix is every released version in that range:

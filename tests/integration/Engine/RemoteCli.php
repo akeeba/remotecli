@@ -20,7 +20,12 @@ use RuntimeException;
  */
 class RemoteCli
 {
-	public function __construct(private array $compose, private string $service) {}
+	/**
+	 * @param   string[]  $compose   The `docker compose` command line, up to the subcommand
+	 * @param   string    $service   The service to run Remote CLI in
+	 * @param   int       $deadline  Seconds after which a `docker compose exec` counts as hung
+	 */
+	public function __construct(private array $compose, private string $service, private int $deadline = 60) {}
 
 	/**
 	 * Runs Remote CLI with these arguments.
@@ -117,14 +122,133 @@ class RemoteCli
 
 		fclose($pipes[0]);
 
-		$stdout = (string) stream_get_contents($pipes[1]);
-		$stderr = (string) stream_get_contents($pipes[2]);
+		$output = [1 => '', 2 => ''];
+
+		// `docker compose exec` sometimes never returns. Waiting for it without a limit hangs the whole run.
+		if (!$this->drain($pipes, $output, $this->deadline))
+		{
+			$report = $this->abort($process, $pipes, $output, $command);
+
+			throw new RuntimeException(
+				sprintf(
+					'`docker compose exec` did not return within %d seconds while running: %s. Details in %s',
+					$this->deadline,
+					implode(' ', $described),
+					$report
+				)
+			);
+		}
 
 		fclose($pipes[1]);
 		fclose($pipes[2]);
 
 		$exitCode = proc_close($process);
+		[1 => $stdout, 2 => $stderr] = $output;
 
 		return new CliResult($described, $exitCode, $stdout, $stderr);
+	}
+
+	/**
+	 * Reads standard output and standard error, together, until both are closed or the time is up.
+	 *
+	 * @return  bool  False if the time ran out with a stream still open
+	 */
+	private function drain(array $pipes, array &$output, int $seconds): bool
+	{
+		$open  = [1 => $pipes[1], 2 => $pipes[2]];
+		$until = microtime(true) + $seconds;
+
+		while ($open !== [])
+		{
+			$left = $until - microtime(true);
+
+			if ($left <= 0)
+			{
+				return false;
+			}
+
+			$read   = $open;
+			$write  = null;
+			$except = null;
+
+			if (stream_select($read, $write, $except, (int) $left, (int) (fmod($left, 1) * 1000000)) === false)
+			{
+				throw new RuntimeException('Could not wait for the output of docker compose exec.');
+			}
+
+			foreach ($read as $stream)
+			{
+				$index = array_search($stream, $open, true);
+				$chunk = (string) fread($stream, 65536);
+
+				$output[$index] .= $chunk;
+
+				if ($chunk === '' && feof($stream))
+				{
+					unset($open[$index]);
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Records what a hung `docker compose exec` was doing, then kills it.
+	 *
+	 * The report goes next to the other reports, which run.sh brings back from a remote E2E host.
+	 *
+	 * @param   resource  $process
+	 *
+	 * @return  string  The path of the report
+	 */
+	private function abort($process, array $pipes, array $output, array $command): string
+	{
+		$pid = (int) proc_get_status($process)['pid'];
+
+		// Compose is a plugin: `docker` runs it as a child process, which is the one to inspect and kill.
+		$children = array_filter(array_map('intval', explode("\n", (string) shell_exec('pgrep -P ' . $pid))));
+		$inside   = (string) shell_exec(
+			implode(' ', array_map('escapeshellarg', array_merge($this->compose, ['top', $this->service])))
+			. ' 2>&1 </dev/null'
+		);
+
+		// A Go program answers SIGQUIT by printing the stack of every goroutine to standard error, and exiting.
+		foreach ($children ?: [$pid] as $target)
+		{
+			shell_exec('kill -QUIT ' . $target . ' 2>&1');
+		}
+
+		$this->drain($pipes, $output, 5);
+
+		foreach (array_merge($children, [$pid]) as $target)
+		{
+			shell_exec('kill -KILL ' . $target . ' 2>&1');
+		}
+
+		fclose($pipes[1]);
+		fclose($pipes[2]);
+		proc_close($process);
+
+		$directory = dirname(__DIR__) . '/reports';
+		$report    = sprintf('%s/hung-exec-%s-%d.log', $directory, gmdate('Ymd-His'), $pid);
+
+		if (!is_dir($directory))
+		{
+			mkdir($directory, 0777, true);
+		}
+
+		file_put_contents(
+			$report,
+			sprintf(
+				"Command: %s\n\n--- Processes in the container\n%s\n--- stdout\n%s\n--- stderr\n%s",
+				implode(' ', $command),
+				$inside,
+				$output[1],
+				$output[2]
+			)
+		);
+
+		return $report;
 	}
 }
