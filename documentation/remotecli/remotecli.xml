@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   ~ @package    AkeebaRemoteCLI
-  ~ @copyright  Copyright (c)2008-2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+  ~ @copyright  Copyright (c)2008-2027 Nicholas K. Dionysopoulos / Akeeba Ltd
   ~ @license    GNU General Public License version 3, or later
   -->
 
@@ -1255,7 +1255,7 @@ profile=3</programlisting>
       <para>You should see something like this:</para>
 
       <screen>Akeeba Remote Control CLI 3.0.0-dev202303140829-reva1cbd8e (2023-03-14)
-Copyright ©2006-2025 Nicholas K. Dionysopoulos / Akeeba Ltd.
+Copyright ©2006-2027 Nicholas K. Dionysopoulos / Akeeba Ltd.
 --------------------------------------------------------------------------------
  This program comes with ABSOLUTELY NO WARRANTY. This is Free Software and you
  are welcome to redistribute it under certain conditions. Use command license
